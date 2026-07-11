@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg: 249 250 251;
+    --color-fg: 17 24 39;
+  }
+  .dark {
+    --color-bg: 17 24 39;
+    --color-fg: 249 250 251;
+  }
+}

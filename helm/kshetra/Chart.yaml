@@ -1,0 +1,13 @@
+apiVersion: v2
+name: kshetra
+description: Kshetra Runtime Gateway — enterprise agentic AI governance platform
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - ai-governance
+  - agents
+  - policy
+home: https://github.com/kshetra-ai/kshetra-runtime-gateway
+maintainers:
+  - name: Kshetra AI

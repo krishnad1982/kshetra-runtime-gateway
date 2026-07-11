@@ -1,0 +1,49 @@
+backend:
+  image: kshetra/runtime-gateway:latest
+  replicas: 2
+  resources:
+    requests:
+      cpu: "200m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+  port: 8000
+
+collector:
+  enabled: true
+  image: kshetra/collector:latest
+  replicas: 1
+  flushInterval: 5
+  batchSize: 50
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "100m"
+      memory: "128Mi"
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  tls: false
+  tlsSecretName: ""
+
+# External managed services — the chart does not deploy postgres or redis
+postgres:
+  external: true
+  dsn: ""
+
+redis:
+  external: true
+  url: ""
+
+secrets:
+  jwtSecret: ""
+  devApiKey: "dev"
+
+config:
+  oidcIssuer: ""
+  auditRetentionDays: 90

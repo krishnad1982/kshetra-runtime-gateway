@@ -1,0 +1,57 @@
+{{- if .Values.collector.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kshetra.fullname" . }}-collector
+  labels:
+    {{- include "kshetra.labels" . | nindent 4 }}
+    app.kubernetes.io/component: collector
+spec:
+  replicas: {{ .Values.collector.replicas }}
+  selector:
+    matchLabels:
+      {{- include "kshetra.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: collector
+  template:
+    metadata:
+      labels:
+        {{- include "kshetra.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: collector
+    spec:
+      # Give the collector enough time to drain SQLite WAL before termination
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: collector
+          image: {{ .Values.collector.image }}
+          imagePullPolicy: IfNotPresent
+          lifecycle:
+            preStop:
+              exec:
+                # Brief pause so kubelet sends SIGTERM before the pod is removed
+                # from the endpoints list — ensures in-flight flushes can complete
+                command: ["/bin/sh", "-c", "sleep 5"]
+          env:
+            - name: KSHETRA_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "kshetra.fullname" . }}-secrets
+                  key: KSHETRA_DEV_API_KEY
+            - name: KSHETRA_FLUSH_INTERVAL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "kshetra.fullname" . }}-config
+                  key: KSHETRA_FLUSH_INTERVAL
+            - name: KSHETRA_BATCH_SIZE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "kshetra.fullname" . }}-config
+                  key: KSHETRA_BATCH_SIZE
+          volumeMounts:
+            - name: collector-buffer
+              mountPath: /buffer
+          resources:
+            {{- toYaml .Values.collector.resources | nindent 12 }}
+      volumes:
+        - name: collector-buffer
+          emptyDir: {}
+{{- end }}

@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+*.egg
+
+# Environment
+.env
+*.env.local
+
+# Node / React
+node_modules/
+frontend/dist/
+frontend/build/
+.next/
+
+# Docker
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.DS_Store
+
+# Database
+*.sqlite3
+pgdata/
+
+# Claude Code local files
+.claude/
+KSHETRA_PLAN.md

@@ -1,0 +1,38 @@
+policies:
+  - name: phi-redaction
+    description: Redact Protected Health Information (PHI) from all external calls
+    trigger: tool_call
+    condition:
+      content_matches: phi_patterns
+    action: redact
+    severity: critical
+    alert: true
+
+  - name: hipaa-audit-logging
+    description: Ensure all PHI access events are fully logged (HIPAA §164.312)
+    trigger: "*"
+    condition:
+      data_classification: phi
+    action: allow
+    severity: high
+    alert: false
+
+  - name: no-phi-in-logs
+    description: Block any action that would write PHI to log files
+    trigger: file_write
+    condition:
+      path_matches: ".*\\.log$"
+      content_matches: phi_patterns
+    action: deny
+    severity: critical
+    alert: true
+
+  - name: patient-data-agent-allowlist
+    description: Only authorised healthcare agents may access patient data
+    trigger: tool_call
+    condition:
+      tool: query_patient_record
+      agent_type_not_in: ["healthcare-agent", "clinical-agent"]
+    action: deny
+    severity: critical
+    alert: true

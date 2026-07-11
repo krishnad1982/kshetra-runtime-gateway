@@ -1,0 +1,65 @@
+policies:
+  - name: no-external-data-exfiltration
+    description: Block agents sending data to non-approved domains
+    trigger: http_request
+    condition:
+      url_not_in: "${APPROVED_DOMAINS}"
+    action: deny
+    severity: critical
+    alert: true
+
+  - name: pii-detection
+    description: Redact PII before any external tool call
+    trigger: tool_call
+    condition:
+      content_matches: pii_patterns
+    action: redact
+    severity: high
+    alert: false
+
+  - name: sensitive-file-access
+    description: Block access to sensitive file paths
+    trigger: file_read
+    condition:
+      path_matches: "^(/etc/passwd|/etc/shadow|\\.env|.*\\.pem|.*\\.key)$"
+    action: deny
+    severity: high
+    alert: true
+
+  - name: rate-limit-per-agent
+    description: Limit each agent to 1000 actions per minute
+    trigger: "*"
+    condition:
+      rate_limit:
+        max_per_minute: 1000
+        scope: agent_id
+    action: deny
+    severity: medium
+    alert: false
+
+  - name: privilege-escalation-detection
+    description: Block tool calls that attempt to gain elevated permissions
+    trigger: tool_call
+    condition:
+      tool_matches: "^(sudo|su|runas|chmod|chown)$"
+    action: deny
+    severity: critical
+    alert: true
+
+  - name: memory-poisoning-guard
+    description: Reject untrusted content written to agent memory
+    trigger: memory_write
+    condition:
+      content_matches: prompt_injection_patterns
+    action: deny
+    severity: high
+    alert: true
+
+  - name: audit-trail-completeness
+    description: Ensure every action is logged — allow but flag if audit fields missing
+    trigger: "*"
+    condition:
+      audit_fields_missing: true
+    action: allow
+    severity: low
+    alert: true

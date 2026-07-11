@@ -1,0 +1,40 @@
+policies:
+  - name: financial-data-access-control
+    description: Restrict access to financial data to authorised agents only
+    trigger: tool_call
+    condition:
+      tool: database_query
+      table_matches: "^(transactions|accounts|balances|payments)$"
+      agent_role_not_in: ["finance-agent", "audit-agent"]
+    action: deny
+    severity: critical
+    alert: true
+
+  - name: no-unencrypted-financial-export
+    description: Block export of financial data without encryption
+    trigger: file_write
+    condition:
+      content_matches: financial_data_patterns
+      not_encrypted: true
+    action: deny
+    severity: critical
+    alert: true
+
+  - name: transaction-amount-threshold
+    description: Alert on large transaction initiations above $50,000
+    trigger: tool_call
+    condition:
+      tool: initiate_payment
+      amount_exceeds: 50000
+    action: allow
+    severity: high
+    alert: true
+
+  - name: approved-financial-apis-only
+    description: Restrict HTTP calls to pre-approved financial API domains
+    trigger: http_request
+    condition:
+      url_not_in: "${APPROVED_FINANCIAL_DOMAINS}"
+    action: deny
+    severity: critical
+    alert: true

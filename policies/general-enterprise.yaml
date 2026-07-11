@@ -1,0 +1,37 @@
+policies:
+  - name: code-execution-sandboxing
+    description: Restrict code execution to sandboxed environments only
+    trigger: code_execution
+    condition:
+      sandbox: false
+    action: deny
+    severity: high
+    alert: true
+
+  - name: approved-domain-allowlist
+    description: Allow HTTP requests only to approved enterprise domains
+    trigger: http_request
+    condition:
+      url_not_in: "${APPROVED_ENTERPRISE_DOMAINS}"
+    action: deny
+    severity: medium
+    alert: false
+
+  - name: no-credential-logging
+    description: Block logging of secrets, tokens, or credentials
+    trigger: file_write
+    condition:
+      content_matches: credential_patterns
+    action: deny
+    severity: critical
+    alert: true
+
+  - name: tool-call-sandboxing
+    description: Enforce sandbox context for all tool calls in production
+    trigger: tool_call
+    condition:
+      execution_context: production
+      tool_not_in: "${APPROVED_TOOLS}"
+    action: deny
+    severity: high
+    alert: true

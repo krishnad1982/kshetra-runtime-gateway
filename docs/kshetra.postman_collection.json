@@ -1,0 +1,341 @@
+{
+  "info": {
+    "name": "Kshetra Runtime Gateway",
+    "description": "Complete API collection for the Kshetra Runtime Gateway. Set {{base_url}} to http://localhost:8000 and {{api_key}} to your DSN API key.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000", "type": "string" },
+    { "key": "api_key", "value": "dev", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/health",
+            "description": "Returns backend, postgres, and redis status."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingest",
+      "item": [
+        {
+          "name": "Ingest events (DSN auth)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/ingest",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{api_key}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"events\": [\n    {\n      \"event_id\": \"evt-001\",\n      \"agent_id\": \"my-agent\",\n      \"agent_type\": \"langchain\",\n      \"action_type\": \"tool_call\",\n      \"payload\": { \"tool\": \"web_search\", \"query\": \"latest AI news\" },\n      \"decision\": \"allow\",\n      \"policy_matched\": \"web-search-policy\",\n      \"severity\": \"low\",\n      \"latency_ms\": 12.5,\n      \"department\": \"research\",\n      \"timestamp\": \"2026-06-13T10:00:00Z\"\n    }\n  ]\n}"
+            },
+            "description": "Batch ingest governance events. API key as Bearer token (DSN format: https://{key}@host/api/v1/ingest)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "List events",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/events?page=1&page_size=50",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "events"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "page_size", "value": "50" },
+                { "key": "agent_id", "value": "", "disabled": true },
+                { "key": "decision", "value": "", "disabled": true },
+                { "key": "severity", "value": "", "disabled": true },
+                { "key": "department", "value": "", "disabled": true }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Violations",
+      "item": [
+        {
+          "name": "List violations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/violations?page=1&page_size=50",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "violations"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "page_size", "value": "50" },
+                { "key": "agent_id", "value": "", "disabled": true },
+                { "key": "severity", "value": "", "disabled": true },
+                { "key": "department", "value": "", "disabled": true }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agents",
+      "item": [
+        {
+          "name": "List agents",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents"],
+              "query": [
+                { "key": "department", "value": "", "disabled": true }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        },
+        {
+          "name": "Agent stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/agents/my-agent/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        },
+        {
+          "name": "Agent health score",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/agents/my-agent/health-score",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }],
+            "description": "Returns governance score 0-100 with component breakdown."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Departments",
+      "item": [
+        {
+          "name": "List departments",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/departments",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        },
+        {
+          "name": "Get department",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/departments/research",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Metrics",
+      "item": [
+        {
+          "name": "Metrics summary",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/metrics/summary",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "metrics", "summary"],
+              "query": [
+                { "key": "department", "value": "", "disabled": true }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        },
+        {
+          "name": "Metrics trend",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/metrics/trend?days=7",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "metrics", "trend"],
+              "query": [
+                { "key": "days", "value": "7" },
+                { "key": "department", "value": "", "disabled": true }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Policy Observatory",
+      "item": [
+        {
+          "name": "Observatory (unified)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/policy-observatory",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "policy-observatory"],
+              "query": [
+                { "key": "department", "value": "", "disabled": true },
+                { "key": "agent_id", "value": "", "disabled": true },
+                { "key": "days", "value": "30", "disabled": true }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        },
+        {
+          "name": "Coverage",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/policy-observatory/coverage",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        },
+        {
+          "name": "Effectiveness",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/policy-observatory/effectiveness",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        },
+        {
+          "name": "Version drift",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/policy-observatory/version-drift",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        },
+        {
+          "name": "Gaps",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/policy-observatory/gaps",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }],
+            "description": "Agents with zero policy coverage."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approvals",
+      "item": [
+        {
+          "name": "List approvals",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/approvals?status=pending",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "approvals"],
+              "query": [
+                { "key": "status", "value": "pending" },
+                { "key": "department", "value": "", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "page_size", "value": "50", "disabled": true }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        },
+        {
+          "name": "Approve request",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/approvals/{{approval_id}}/approve",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{api_key}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"comment\": \"Reviewed and approved\" }"
+            }
+          }
+        },
+        {
+          "name": "Deny request",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/approvals/{{approval_id}}/deny",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{api_key}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"reason\": \"Violates data handling policy\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Config",
+      "item": [
+        {
+          "name": "Generate DSN key",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/config/dsn",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{api_key}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"team\": \"data-science\" }"
+            },
+            "description": "Creates a new scoped API key. Returns api_key and dsn fields."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compliance",
+      "item": [
+        {
+          "name": "Compliance report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/compliance/report",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "compliance", "report"],
+              "query": [
+                { "key": "department", "value": "", "disabled": true },
+                { "key": "days", "value": "30", "disabled": true }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }]
+          }
+        }
+      ]
+    }
+  ]
+}

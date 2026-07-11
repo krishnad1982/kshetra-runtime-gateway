@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kshetra}
+      POSTGRES_USER: ${POSTGRES_USER:-kshetra}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kshetra}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kshetra}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # agent-os service removed in M10 — policy evaluation is now in-process
+  # via agent-governance-toolkit-core. See packages/agent-os-middleware/kshetra/.
+
+  fastapi:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    volumes:
+      - ./backend:/app
+      - ./packages:/packages
+      - /app/__pycache__
+    environment:
+      POSTGRES_DSN: postgresql://${POSTGRES_USER:-kshetra}:${POSTGRES_PASSWORD:-kshetra}@postgres:5432/${POSTGRES_DB:-kshetra}
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-changeme}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      KSHETRA_DEV_API_KEY: ${KSHETRA_DEV_API_KEY:-dev}
+      AUDIT_RETENTION_DAYS: ${AUDIT_RETENTION_DAYS:-90}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  react:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    depends_on:
+      fastapi:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000 > /dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+
+  collector:
+    build:
+      context: ./collector
+      dockerfile: Dockerfile
+    profiles: ["sidecar"]
+    environment:
+      KSHETRA_DSN: http://${KSHETRA_DEV_API_KEY:-dev}@fastapi:8000/api/v1/ingest
+      KSHETRA_FLUSH_INTERVAL: "5"
+      KSHETRA_BATCH_SIZE: "50"
+    volumes:
+      - collector_buffer:/buffer
+    depends_on:
+      fastapi:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  collector_buffer:

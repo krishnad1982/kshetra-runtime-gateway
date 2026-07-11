@@ -1,0 +1,10 @@
+{
+  "extraPaths": [
+    "packages",
+    "packages/audit_logger",
+    "packages/agent-os-middleware",
+    "backend"
+  ],
+  "venvPath": ".",
+  "pythonVersion": "3.11"
+}
