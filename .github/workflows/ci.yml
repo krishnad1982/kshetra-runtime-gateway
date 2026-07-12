@@ -14,7 +14,6 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e packages/agent-os-middleware[dev]
-      - run: pip install -e packages/audit_logger
       - run: pip install -r backend/requirements.txt
       - run: ruff check .
       - run: pytest
