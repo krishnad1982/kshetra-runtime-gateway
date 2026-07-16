@@ -4,6 +4,9 @@
 
 > One line wraps any agent. Every decision persisted, visible, and provable across your whole fleet.
 
+![Kshetra dashboard demo](docs/demo.gif)
+![Kshetra appinsight](docs/appinsight.png)
+
 Kshetra is not a replacement for AGT — it is the operational platform built on top of it. AGT gives you the policy engine, the framework adapters, and the enforcement primitives. Kshetra adds the multi-tenant dashboard, durable storage, cross-team approval routing, and compliance reporting that turn "governance in one agent" into "governance across your whole organisation."
 
 ---
